@@ -1,10 +1,9 @@
 #include <stdio.h>
-#include <math.h>
+#include <ctype.h>
 #include <stdlib.h>
+#include <stdbool.h>
 
-#define C_TO_W_VAL 5.75
 #define W_TO_M_VAL 238
-#define MIN_TO_SEC 60
 #define MAX_LINES_TO_PRINT 5
 
 void usage() {
@@ -16,10 +15,11 @@ int process_file(char *filename) {
     // File vars
     FILE *input_file = NULL;
     int c = 0;
+    bool in_word = false;
     // Counters
-    int char_count = 0;
-    int word_count = 0;
-    int line_count = 0;
+    long char_count = 0;
+    long word_count = 0;
+    long line_count = 0;
     // Reading time estimate
     double min_estimate = 0.0;
 
@@ -33,16 +33,30 @@ int process_file(char *filename) {
 
     while ((c = fgetc(input_file)) != EOF) {
         char_count++;
-        if (line_count <= MAX_LINES_TO_PRINT) fputc(c, stdout);
-        if (c == '\n') line_count++;
+
+        // Preview: print only the first few lines
+        if (line_count <= MAX_LINES_TO_PRINT) {
+            fputc(c, stdout);
+        }
+
+        if (c == '\n') {
+            line_count++;
+        }
+
+        // A word starts at the first non-space char after whitespace
+        if (isspace(c)) {
+            in_word = false;
+        } else if (!in_word) {
+            in_word = true;
+            word_count++;
+        }
     }
 
     printf("[rest of the file ...]\n\n");
 
-    word_count = (int) round(char_count / C_TO_W_VAL);
     min_estimate = (double) word_count / W_TO_M_VAL;
 
-    printf("%d chars | %d words | %d lines | ~%.2f minutes read time\n", char_count, word_count, line_count, min_estimate);
+    printf("%ld chars | %ld words | %ld lines | ~%.2f minutes read time\n", char_count, word_count, line_count, min_estimate);
 
     fclose(input_file);
     return 0;
@@ -62,5 +76,6 @@ int main(int argc, char *argv[]) {
         success = process_file(filename);
         if (success != 0) continue;
     }
+
     return 0;
 }
