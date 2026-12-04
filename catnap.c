@@ -2,13 +2,25 @@
 #include <ctype.h>
 #include <stdlib.h>
 #include <stdbool.h>
+#include <math.h>
 
-#define W_TO_M_VAL 238
+#define WORDS_TO_MINS 238
 #define MAX_LINES_TO_PRINT 5
 
 void usage() {
     printf("catnap\n\n");
     printf("Usage: catnap <file> [file ...]\n");
+}
+
+void print_time(double mins) {
+    long rounded_mins = (long) round(mins);
+
+    if (rounded_mins <= 1) {
+        printf("< 1m read time\n");
+    }
+    else {
+        printf("~%ldm read time\n", rounded_mins);
+    }
 }
 
 int process_file(char *filename) {
@@ -35,7 +47,7 @@ int process_file(char *filename) {
         char_count++;
 
         // Preview: print only the first few lines
-        if (line_count <= MAX_LINES_TO_PRINT) {
+        if (line_count < MAX_LINES_TO_PRINT) {
             fputc(c, stdout);
         }
 
@@ -54,9 +66,10 @@ int process_file(char *filename) {
 
     printf("[rest of the file ...]\n\n");
 
-    min_estimate = (double) word_count / W_TO_M_VAL;
+    min_estimate = (double) word_count / WORDS_TO_MINS;
 
-    printf("%ld chars | %ld words | %ld lines | ~%.2f minutes read time\n", char_count, word_count, line_count, min_estimate);
+    printf("%ld chars | %ld words | %ld lines | ", char_count, word_count, line_count);
+    print_time(min_estimate);
 
     fclose(input_file);
     return 0;
