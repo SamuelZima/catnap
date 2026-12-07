@@ -2,13 +2,22 @@
 #include <ctype.h>
 #include <stdbool.h>
 #include <string.h>
+#include <unistd.h>
 
+#define VERSION "v0.4.0"
 #define HEAD 5
 #define TAIL 5
 
-void usage() {
+void usage(void) {
     printf("catnap\n\n");
-    printf("Usage: catnap <file> [file ...]\n");
+    printf("Usage: catnap [-hv] [file ...]\n\n");
+    printf("Options:\n");
+    printf("\t-h\tShow this help message\n");
+    printf("\t-v\tShow version\n");
+}
+
+void print_version(void) {
+    printf("catnap %s\n", VERSION);
 }
 
 void print_footer_rule(char *filename) {
@@ -97,18 +106,43 @@ int process_file(char *filename) {
 }
 
 int main(int argc, char *argv[]) {
+    // Arg parsing vars
+    bool help = false;
+    bool version = false;
+    int opt = 0;
+    // Program logic vars
     char *filename = NULL;
     int status = 0;
 
-    if (argc < 2) {
-        usage();
-        return 2;
+    // Parse args
+    while ((opt = getopt(argc, argv, ":hv")) != -1) {
+        switch (opt) {
+        case 'h':
+            help = true;
+            break;
+        case 'v':
+            version = true;
+            break;
+        case '?':
+            fprintf(stderr, "ERROR: Unknown option -%c\n", optopt);
+            usage();
+            return 2;
+        }
     }
 
-    for (int i = 1; i < argc; i++) {
+    if (help) {
+        usage();
+        return 0;
+    }
+    if (version) {
+        print_version();
+        return 0;
+    }
+
+    // Process every file from positional args
+    for (int i = optind; i < argc; i++) {
         filename = argv[i];
-        status = process_file(filename);
-        if (status != 0) continue;
+        if (process_file(filename) != 0) status = 1;
     }
 
     return status;

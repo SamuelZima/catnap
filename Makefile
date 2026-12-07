@@ -1,7 +1,8 @@
-CFLAGS = -Wall -Wextra
+CC = gcc
+CFLAGS = -Wall -Wextra -Wpedantic -Werror
 
 all: catnap.c
-	gcc $(CFLAGS) catnap.c -o catnap
+	$(CC) $(CFLAGS) catnap.c -o catnap
 
 clean:
 	rm -f catnap
