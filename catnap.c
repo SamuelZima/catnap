@@ -5,7 +5,8 @@
 #include <math.h>
 
 #define WORDS_TO_MINS 238
-#define MAX_LINES_TO_PRINT 5
+#define HEAD 5
+#define TAIL 5
 
 void usage() {
     printf("catnap\n\n");
@@ -23,11 +24,33 @@ void print_time(double mins) {
     }
 }
 
+void print_file_preview(FILE *file, long lines) {
+    long current_line = 0;
+    char line[2048] = {0};
+    bool printed_mark = false;
+
+    // Rewind file to start
+    rewind(file);
+
+    while (fgets(line, sizeof(line), file) != NULL) {
+        // Preview: Only print the first few lines (HEAD), and last few lines (TAIL)
+        if ((current_line < HEAD) || (current_line >= lines - TAIL)) {
+            printf("%s", line);
+        }
+        else if (!printed_mark) {
+            printf("[... other %ld lines ...]\n", lines - HEAD - TAIL);
+            printed_mark = true;
+        }
+        current_line++;
+    }
+}
+
 int process_file(char *filename) {
     // File vars
     FILE *input_file = NULL;
     int c = 0;
     bool in_word = false;
+    FILE *temp_file = tmpfile();
     // Counters
     long char_count = 0;
     long word_count = 0;
@@ -46,10 +69,7 @@ int process_file(char *filename) {
     while ((c = fgetc(input_file)) != EOF) {
         char_count++;
 
-        // Preview: print only the first few lines
-        if (line_count < MAX_LINES_TO_PRINT) {
-            fputc(c, stdout);
-        }
+        fputc(c, temp_file);
 
         if (c == '\n') {
             line_count++;
@@ -64,13 +84,14 @@ int process_file(char *filename) {
         }
     }
 
-    printf("[rest of the file ...]\n\n");
+    print_file_preview(temp_file, line_count);
 
     min_estimate = (double) word_count / WORDS_TO_MINS;
 
     printf("%ld chars | %ld words | %ld lines | ", char_count, word_count, line_count);
     print_time(min_estimate);
 
+    fclose(temp_file);
     fclose(input_file);
     return 0;
 }
