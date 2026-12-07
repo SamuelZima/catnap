@@ -9,7 +9,7 @@
 #define TAIL 5
 
 void usage(void) {
-    printf("catnap\n\n");
+    printf("catnap - a lazy cat that can count\n\n");
     printf("Usage: catnap [-hv] [file ...]\n\n");
     printf("Options:\n");
     printf("\t-h\tShow this help message\n");
