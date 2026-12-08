@@ -12,10 +12,11 @@ It's meant for a quick look at a file: what it is, how it starts and ends, and h
 
 ### Prebuilt binaries
 
-Download the archive for your platform (Linux, macOS, Windows) from the [releases page](https://github.com/SamuelZima/catnap/releases/latest), extract it and put `catnap` somewhere on your `PATH`:
+Download the prebuilt binary for your platform (Linux, macOS, Windows) from the [releases page](https://github.com/SamuelZima/catnap/releases/latest), rename it to purely `catnap`, and put `catnap` somewhere on your `PATH`:
 
 ```sh
-tar -xzf catnap_*_darwin_arm64.tar.gz
+mv catnap-<OS>-<CPU> catnap
+chmod +x catnap
 sudo mv catnap /usr/local/bin/
 ```
 > On macOS, if Gatekeeper blocks the binary, run `xattr -d com.apple.quarantine /usr/local/bin/catnap`.
