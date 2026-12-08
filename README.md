@@ -15,7 +15,7 @@ It's meant for a quick look at a file: what it is, how it starts and ends, and h
 Download the archive for your platform (Linux, macOS, Windows) from the [releases page](https://github.com/SamuelZima/catnap/releases/latest), extract it and put `catnap` somewhere on your `PATH`:
 
 ```sh
-tar -xzf imp_*_darwin_arm64.tar.gz
+tar -xzf catnap_*_darwin_arm64.tar.gz
 sudo mv catnap /usr/local/bin/
 ```
 > On macOS, if Gatekeeper blocks the binary, run `xattr -d com.apple.quarantine /usr/local/bin/catnap`.
@@ -49,7 +49,7 @@ catnap [-hv] [-s n] [-e n] [file ...]
 
 ### Single file
 
-Defaultly files with 10 lines or fewer are shown in full.
+By default files with 10 lines or fewer are shown in full.
 Longer files show the first 5 and last 5 lines, and the lines in between are hidden:
 
 ```
