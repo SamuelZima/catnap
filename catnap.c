@@ -1,19 +1,24 @@
 #include <stdio.h>
 #include <ctype.h>
 #include <stdbool.h>
+#include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 
-#define VERSION "v0.4.0"
-#define HEAD 5
-#define TAIL 5
+#define VERSION "v0.5.0"
+
+// Global vars for file preview (default = 5, can be set by user)
+int head = 5;
+int tail = 5;
 
 void usage(void) {
     printf("catnap - a lazy cat that can count\n\n");
-    printf("Usage: catnap [-hv] [file ...]\n\n");
+    printf("Usage: catnap [-hv] [-s n] [-e n] [file ...]\n\n");
     printf("Options:\n");
     printf("\t-h\tShow this help message\n");
     printf("\t-v\tShow version\n");
+    printf("\t-s n\tShow first n lines of each file (default: 5)\n");
+    printf("\t-e n\tShow last n lines of each file (default: 5)\n");
 }
 
 void print_version(void) {
@@ -40,12 +45,12 @@ void print_file_preview(FILE *file, char *filename, long lines) {
     printf("──────── %s ────────\n", filename);
 
     while (fgets(line, sizeof(line), file) != NULL) {
-        // Preview: Only print the first few lines (HEAD), and last few lines (TAIL)
-        if ((current_line <= HEAD) || (current_line > lines - TAIL)) {
+        // Preview: Only print the first few lines (head), and last few lines (tail)
+        if ((current_line <= head) || (current_line > lines - tail)) {
             printf("%4ld │ %s", current_line, line);
         }
         else if (!printed_mark) {
-            printf("     ⋮ ... %ld lines hidden ...\n", lines - HEAD - TAIL);
+            printf("     ⋮ ... %ld lines hidden ...\n", lines - head - tail);
             printed_mark = true;
         }
         current_line++;
@@ -76,8 +81,9 @@ int process_file(char *filename) {
 
     // Count chars, words and lines in the file
     while ((c = fgetc(input_file)) != EOF) {
-        char_count++;
         last_c = c;
+
+        char_count++;
 
         if (c == '\n') {
             line_count++;
@@ -98,7 +104,6 @@ int process_file(char *filename) {
     }
 
     print_file_preview(input_file, filename, line_count);
-
     printf("%ld chars · %ld words · %ld lines\n", char_count, word_count, line_count);
 
     fclose(input_file);
@@ -115,7 +120,7 @@ int main(int argc, char *argv[]) {
     int status = 0;
 
     // Parse args
-    while ((opt = getopt(argc, argv, ":hv")) != -1) {
+    while ((opt = getopt(argc, argv, ":hvs:e:")) != -1) {
         switch (opt) {
         case 'h':
             help = true;
@@ -123,6 +128,16 @@ int main(int argc, char *argv[]) {
         case 'v':
             version = true;
             break;
+        case 's':
+            head = abs(atoi(optarg));
+            break;
+        case 'e':
+            tail = abs(atoi(optarg));
+            break;
+        case ':':
+            fprintf(stderr, "ERROR: Option -%c requires an argument\n", optopt);
+            usage();
+            return 2;
         case '?':
             fprintf(stderr, "ERROR: Unknown option -%c\n", optopt);
             usage();
@@ -130,6 +145,7 @@ int main(int argc, char *argv[]) {
         }
     }
 
+    // Check flags
     if (help) {
         usage();
         return 0;
