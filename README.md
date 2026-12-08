@@ -6,9 +6,21 @@
 
 A lazy `cat` that can count. `catnap` prints a short preview of each file (the first 5 and last 5 lines by default, adjustable with `-s` and `-e`) followed by its character, word and line counts (like `wc`).
 
-It's meant for a quick look at a file: what it is, how it starts and ends, and how big it is, without the whole file filling your terminal. Files that fit within the head and tail (10 lines or fewer by default) are shown in full. In longer files, the middle lines are collapsed into a single `⋮ ... N lines hidden ...` marker. You can pass any number of files, and each one gets its own framed preview and counts. catnap is a single C file with no dependencies beyond the C standard library and POSIX `getopt`.
+It's meant for a quick look at a file: what it is, how it starts and ends, and how big it is, without the whole file filling your terminal. Files that fit within the head and tail (10 lines or fewer by default) are shown in full. In longer files, the middle lines are collapsed into a single `... N lines hidden ...` marker. You can pass any number of files, and each one gets its own framed preview and counts. catnap is a single C file with no dependencies beyond the C standard library and POSIX `getopt`.
 
-## Installation (from source)
+## Install
+
+### Prebuilt binaries
+
+Download the archive for your platform (Linux, macOS, Windows) from the [releases page](https://github.com/SamuelZima/catnap/releases/latest), extract it and put `catnap` somewhere on your `PATH`:
+
+```sh
+tar -xzf imp_*_darwin_arm64.tar.gz
+sudo mv catnap /usr/local/bin/
+```
+> On macOS, if Gatekeeper blocks the binary, run `xattr -d com.apple.quarantine /usr/local/bin/catnap`.
+
+### From source
 
 Requires a C compiler (`gcc` or `clang`) and `make`.
 
@@ -35,21 +47,9 @@ catnap [-hv] [-s n] [-e n] [file ...]
 
 ## Examples
 
-### A short file
+### Single file
 
-Files with 10 lines or fewer are shown in full:
-
-```
-$ catnap notes.txt
-──────── notes.txt ────────
-   1 │ hello world
-   2 │ second line
-───────────────────────────
-24 chars · 4 words · 2 lines
-```
-
-### A longer file
-
+Defaultly files with 10 lines or fewer are shown in full.
 Longer files show the first 5 and last 5 lines, and the lines in between are hidden:
 
 ```
